@@ -3,6 +3,9 @@ import Link from "next/link";
 import { getListings, getStats, photo } from "@/lib/listings";
 import { ListingGrid } from "@/components/listing-card";
 import { SearchBar } from "@/components/search-bar";
+import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Heading, Lead } from "@/components/ui/heading";
 
 const HERO_SLUG = "lakeside-boathouse-braies";
 
@@ -27,18 +30,22 @@ export default async function HomePage() {
   return (
     <>
       {/* First viewport: pine field, the boathouse photo, and the search bar docked across the seam. */}
-      <section className="relative bg-pine">
+      <section aria-labelledby="hero-heading" className="surface-pine relative">
         <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-cols-[calc((100vw-80rem)/2+33.33rem)_1fr]">
-          <div className="px-4 pb-10 pt-12 text-on-pine sm:px-8 md:pb-40 md:pt-24 xl:pl-[calc((100vw-80rem)/2+2rem)]">
-            <h1 className="max-w-[12ch] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
+          <div className="px-4 pb-10 pt-12 sm:px-8 md:pb-40 md:pt-24 xl:pl-[calc((100vw-80rem)/2+2rem)]">
+            {/* The one oversized type moment on the site; every other heading uses the Heading scale. */}
+            <h1
+              id="hero-heading"
+              className="max-w-[12ch] text-[2.5rem] font-extrabold leading-[1.02] tracking-display sm:text-6xl lg:text-[4.25rem]"
+            >
               Whole homes to rent for your next trip
             </h1>
-            <p className="mt-6 max-w-[38ch] text-lg text-on-pine-muted">
+            <Lead tone="on-pine" className="mt-6 max-w-[38ch]">
               <span className="tnum font-semibold text-on-pine">
                 {stats.homes} homes in {stats.countries} countries
               </span>
               , from a boathouse in the Dolomites to a flat in Lisbon. No shared rooms, no strangers in the hall.
-            </p>
+            </Lead>
           </div>
           <div className="hero-reveal relative min-h-[280px] md:min-h-0">
             <Image
@@ -51,47 +58,49 @@ export default async function HomePage() {
             />
           </div>
         </div>
-        <div className="relative -mt-10 px-4 pb-0 sm:px-8 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:translate-y-1/2">
-          <div className="mx-auto max-w-4xl translate-y-0 md:px-0">
+        <div className="relative -mt-10 px-4 sm:px-8 md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:translate-y-1/2">
+          <div className="mx-auto max-w-4xl">
             <SearchBar variant="hero" />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="homes-heading" className="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-8 md:pt-32">
+      <Container as="section" aria-labelledby="homes-heading" className="pb-24 pt-16 md:pt-32">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="homes-heading" className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+          <Heading id="homes-heading" size="section">
             Homes to rent now
-          </h2>
-          <Link href="/listings" className="font-semibold underline">
+          </Heading>
+          <Link href="/listings" className="font-semibold underline hover:text-pine">
             See all {stats.homes} homes
           </Link>
         </div>
         <ListingGrid listings={featured.filter((l) => l.slug !== HERO_SLUG).slice(0, 6)} />
-      </section>
+      </Container>
 
-      <section aria-labelledby="how-heading" className="border-y border-fog bg-white">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-8 lg:grid-cols-[1fr_2fr]">
-          <h2 id="how-heading" className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+      <section aria-labelledby="how-heading" className="border-y border-fog bg-surface">
+        <Container className="grid gap-12 py-24 lg:grid-cols-[1fr_2fr]">
+          <Heading id="how-heading" size="section">
             How renting works
-          </h2>
+          </Heading>
           <ol className="grid gap-10 md:grid-cols-3">
             {steps.map((s, i) => (
               <li key={s.title}>
-                <span className="tnum text-5xl font-extrabold text-pine/25" aria-hidden>
+                <span className="tnum block text-5xl font-extrabold text-pine/25" aria-hidden>
                   {i + 1}
                 </span>
-                <h3 className="mt-3 text-xl font-semibold leading-snug">{s.title}</h3>
+                <Heading as="h3" size="item" className="mt-3">
+                  {s.title}
+                </Heading>
                 <p className="mt-2 text-moss">{s.body}</p>
               </li>
             ))}
           </ol>
-        </div>
+        </Container>
       </section>
 
-      <section aria-labelledby="host-heading" className="mx-auto max-w-7xl px-4 py-24 sm:px-8">
+      <Container as="section" aria-labelledby="host-heading" className="py-24">
         <div className="grid items-center gap-10 md:grid-cols-2">
-          <div className="photo-frame relative aspect-[5/4] overflow-hidden rounded-2xl">
+          <div className="photo-frame relative aspect-[5/4] overflow-hidden rounded-panel">
             <Image
               src={photo("https://images.unsplash.com/photo-1416331108676-a22ccb276e35", 1400)}
               alt="A whitewashed house with arched windows around a lit pool at dusk"
@@ -101,21 +110,19 @@ export default async function HomePage() {
             />
           </div>
           <div className="max-w-md">
-            <h2 id="host-heading" className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+            <Heading id="host-heading" size="section">
               Rent out your home when you&apos;re away
-            </h2>
-            <p className="mt-4 text-lg text-moss">
-              List a cabin, a cottage or a city flat. You set the nightly price, choose who stays, and keep your calendar.
-            </p>
-            <Link
-              href="/host"
-              className="btn-press mt-8 inline-block rounded-full bg-pine px-6 py-3.5 font-semibold text-on-pine hover:bg-pine-deep"
-            >
+            </Heading>
+            <Lead className="mt-4">
+              List a cabin, a cottage or a city flat. You set the nightly price, choose who stays, and keep your
+              calendar.
+            </Lead>
+            <ButtonLink href="/host" variant="secondary" className="mt-8">
               List your home
-            </Link>
+            </ButtonLink>
           </div>
         </div>
-      </section>
+      </Container>
     </>
   );
 }

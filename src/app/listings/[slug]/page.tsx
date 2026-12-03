@@ -25,6 +25,10 @@ import { getFavoriteIds, getListing, photo, placeName } from "@/lib/listings";
 import { createClient } from "@/lib/supabase/server";
 import { FavoriteButton } from "@/components/favorite-button";
 import { PriceCard } from "@/components/price-card";
+import { ButtonLink, buttonStyles } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Heading } from "@/components/ui/heading";
+import { formatPrice, plural } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -72,31 +76,34 @@ export default async function ListingPage({ params }: Props) {
   const [lead, ...rest] = listing.images;
   const facts = [
     { icon: Users, text: `Sleeps ${listing.guests}` },
-    { icon: DoorOpen, text: `${listing.bedrooms} ${listing.bedrooms === 1 ? "bedroom" : "bedrooms"}` },
-    { icon: BedDouble, text: `${listing.beds} ${listing.beds === 1 ? "bed" : "beds"}` },
-    { icon: Bath, text: `${Number(listing.baths)} ${Number(listing.baths) === 1 ? "bathroom" : "bathrooms"}` },
+    { icon: DoorOpen, text: plural(listing.bedrooms, "bedroom") },
+    { icon: BedDouble, text: plural(listing.beds, "bed") },
+    { icon: Bath, text: plural(Number(listing.baths), "bathroom") },
   ];
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-32 pt-8 sm:px-8 lg:pb-24">
-      <Link href="/listings" className="text-[15px] font-semibold text-moss hover:text-ink hover:underline">
+    <Container as="article" className="pb-32 pt-8 lg:pb-24">
+      <Link href="/listings" className="inline-flex min-h-10 items-center text-ui font-semibold text-moss hover:text-ink hover:underline">
         Back to all homes
       </Link>
 
-      <header className="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <header className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-5xl">{listing.title}</h1>
+          <Heading as="h1" size="title">
+            {listing.title}
+          </Heading>
           <p className="mt-2 text-lg text-moss">{placeName(listing)}</p>
         </div>
         {user ? (
           <FavoriteButton listingId={listing.id} slug={listing.slug} saved={favoriteIds.has(listing.id)} />
         ) : (
-          <Link
+          <ButtonLink
             href={`/login?next=${encodeURIComponent(`/listings/${listing.slug}`)}`}
-            className="btn-press rounded-full border border-ink/20 px-4 py-2 text-[15px] font-semibold hover:border-ink"
+            variant="outline"
+            size="sm"
           >
             Log in to save
-          </Link>
+          </ButtonLink>
         )}
       </header>
 
@@ -106,7 +113,7 @@ export default async function ListingPage({ params }: Props) {
         className="-mx-4 mt-6 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:hidden"
       >
         {listing.images.map((src, i) => (
-          <li key={src} className="relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-xl">
+          <li key={src} className="relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-card bg-fog">
             <Image
               src={photo(src, 900)}
               alt={`${listing.title}, photo ${i + 1} of ${listing.images.length}`}
@@ -119,11 +126,11 @@ export default async function ListingPage({ params }: Props) {
         ))}
       </ul>
 
-      <div className="mt-8 hidden gap-3 overflow-hidden rounded-2xl sm:grid sm:h-[420px] sm:grid-cols-4 sm:grid-rows-2 md:h-[520px]">
+      <div className="mt-8 hidden gap-3 overflow-hidden rounded-panel sm:grid sm:h-[420px] sm:grid-cols-4 sm:grid-rows-2 md:h-[520px]">
         <div className="photo-frame relative col-span-3 row-span-2 overflow-hidden">
           <Image
             src={photo(lead, 1800)}
-            alt={`${listing.title}, main photo`}
+            alt={`${listing.title}, photo 1 of ${listing.images.length}`}
             fill
             priority
             sizes="75vw"
@@ -131,10 +138,10 @@ export default async function ListingPage({ params }: Props) {
           />
         </div>
         {rest.slice(0, 2).map((src, i) => (
-          <div key={src} className="photo-frame relative overflow-hidden">
+          <div key={src} className="photo-frame relative overflow-hidden bg-fog">
             <Image
               src={photo(src, 800)}
-              alt={`${listing.title}, photo ${i + 2}`}
+              alt={`${listing.title}, photo ${i + 2} of ${listing.images.length}`}
               fill
               sizes="25vw"
               className="object-cover"
@@ -154,15 +161,15 @@ export default async function ListingPage({ params }: Props) {
             ))}
           </ul>
 
-          <section className="border-b border-fog py-8">
+          <section aria-label="About this home" className="border-b border-fog py-8">
             <p className="text-xl font-semibold leading-snug">{listing.summary}</p>
             <p className="mt-4 max-w-[68ch] text-lg leading-relaxed text-moss">{listing.description}</p>
           </section>
 
           <section aria-labelledby="amenities" className="border-b border-fog py-8">
-            <h2 id="amenities" className="text-2xl font-extrabold tracking-[-0.02em]">
+            <Heading id="amenities" size="heading">
               What&apos;s in the home
-            </h2>
+            </Heading>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {listing.amenities.map((a) => {
                 const Icon = iconFor(a);
@@ -177,9 +184,9 @@ export default async function ListingPage({ params }: Props) {
           </section>
 
           <section aria-labelledby="host" className="py-8">
-            <h2 id="host" className="text-2xl font-extrabold tracking-[-0.02em]">
+            <Heading id="host" size="heading">
               Your host
-            </h2>
+            </Heading>
             <div className="mt-5 flex items-center gap-4">
               <span
                 aria-hidden
@@ -195,26 +202,23 @@ export default async function ListingPage({ params }: Props) {
           </section>
         </div>
 
-        <aside id="book" className="scroll-mt-6 lg:sticky lg:top-8 lg:self-start">
+        <aside id="book" aria-label="Price and dates" className="scroll-mt-6 lg:sticky lg:top-8 lg:self-start">
           <PriceCard price={listing.price_per_night} maxGuests={listing.guests} />
         </aside>
       </div>
 
       {/* Phones and tablets: keep the price in reach while reading. */}
-      <div id="mobile-book-bar" className="fixed inset-x-0 bottom-0 z-30 border-t border-fog bg-paper px-4 py-3 shadow-[0_-8px_20px_-12px_rgba(20,27,23,0.3)] lg:hidden">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 sm:px-4">
+      <div id="mobile-book-bar" className="fixed inset-x-0 bottom-0 z-30 border-t border-fog bg-paper py-3 shadow-bar lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
           <p className="tnum">
-            <span className="text-lg font-extrabold">${listing.price_per_night}</span>{" "}
+            <span className="text-lg font-extrabold">{formatPrice(listing.price_per_night)}</span>{" "}
             <span className="text-moss">a night</span>
           </p>
-          <a
-            href="#book"
-            className="btn-press rounded-full bg-marigold px-6 py-3 font-semibold text-ink hover:bg-marigold-deep"
-          >
+          <a href="#book" className={buttonStyles({ variant: "primary" })}>
             Choose dates
           </a>
         </div>
       </div>
-    </article>
+    </Container>
   );
 }

@@ -1,52 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { site } from "@/config/site";
 import { signOut } from "@/app/auth/actions";
+import { Button, ButtonLink } from "@/components/ui/button";
+
+const itemStyles = "flex min-h-14 items-center border-b border-fog text-lg font-semibold";
 
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const pathname = usePathname();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Close when the route changes (a link was followed).
+  useEffect(() => setOpen(false), [pathname]);
+
+  // Escape closes the menu and returns focus to the button that opened it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <div className="md:hidden">
       <button
+        ref={toggleRef}
         type="button"
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen((o) => !o)}
-        className="-mr-2 grid size-11 place-items-center rounded-full"
+        className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-fog/60"
       >
         {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
       </button>
-      {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-16 z-40 border-b border-fog bg-paper px-4 pb-6 pt-2 shadow-[0_12px_24px_-12px_rgba(20,27,23,0.25)]">
-          <nav aria-label="Mobile" className="flex flex-col">
-            {site.nav.map((item) => (
-              <Link key={item.href} href={item.href} onClick={close} className="border-b border-fog py-4 text-lg font-semibold">
-                {item.label}
-              </Link>
-            ))}
-            {signedIn ? (
-              <>
-                <Link href="/account" onClick={close} className="border-b border-fog py-4 text-lg font-semibold">
-                  Your account
-                </Link>
-                <form action={signOut} className="pt-4">
-                  <button className="w-full rounded-full border border-ink/20 py-3 font-semibold">Log out</button>
-                </form>
-              </>
-            ) : (
-              <Link href="/login" onClick={close} className="mt-4 rounded-full bg-pine py-3 text-center font-semibold text-on-pine">
-                Log in
-              </Link>
-            )}
-          </nav>
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="absolute inset-x-0 top-full z-40 border-b border-fog bg-paper px-4 pb-6 shadow-menu"
+      >
+        <nav aria-label="Mobile">
+          {site.nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className={itemStyles}
+            >
+              {item.label}
+            </Link>
+          ))}
+          {signedIn && (
+            <Link href="/account" aria-current={pathname === "/account" ? "page" : undefined} className={itemStyles}>
+              Your account
+            </Link>
+          )}
+        </nav>
+        <div className="pt-4">
+          {signedIn ? (
+            <form action={signOut}>
+              <Button type="submit" variant="outline" fullWidth>
+                Log out
+              </Button>
+            </form>
+          ) : (
+            <ButtonLink href="/login" variant="secondary" fullWidth>
+              Log in
+            </ButtonLink>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

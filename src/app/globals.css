@@ -1,53 +1,109 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Use these through Tailwind utilities (bg-surface, text-ink-muted,
+ * shadow-raised, text-ui ...) and never hard-code a colour, shadow or font size in a
+ * component. DESIGN.md explains what each one is for.
+ */
 @theme {
+  /* Brand */
   --color-pine: #1f3a30;
   --color-pine-deep: #172c24;
-  --color-paper: #f5f6f2;
-  --color-ink: #141b17;
-  --color-moss: #59645d;
-  --color-fog: #dce1da;
   --color-marigold: #f2b43a;
   --color-marigold-deep: #d99a1f;
-  --color-on-pine: #e4ebe5;
-  --color-on-pine-muted: #a9bbb0;
 
+  /* Surfaces and text */
+  --color-paper: #f5f6f2; /* page ground */
+  --color-surface: #ffffff; /* raised: cards, inputs, panels */
+  --color-ink: #141b17; /* primary text */
+  --color-moss: #59645d; /* secondary text, 5.9:1 on paper */
+  --color-fog: #dce1da; /* hairlines, control borders */
+  --color-line-strong: #b9c2bb; /* scrollbar, dashed empty-state outline */
+  --color-line-control: #858f88; /* input borders: 3.3:1 on white, 3.1:1 on paper (WCAG 1.4.11) */
+  --color-on-pine: #e4ebe5; /* text on pine */
+  --color-on-pine-muted: #a9bbb0; /* secondary text on pine, 6.6:1 */
+
+  /* Feedback */
+  --color-danger: #9b2c1f;
+  --color-danger-soft: #fbeae6;
+  --color-success: var(--color-pine);
+  --color-success-soft: #e3ece6;
+
+  /* Type */
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --text-ui: 0.9375rem; /* 15px: controls, meta lines, nav */
+  --text-ui--line-height: 1.4;
+  --tracking-display: -0.035em;
+  --tracking-title: -0.03em;
+  --tracking-heading: -0.02em;
 
+  /* Shape and depth (shadows always carry an offset and a soft blur) */
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+  --shadow-raised: 0 18px 40px -24px rgb(20 27 23 / 0.35);
+  --shadow-float: 0 18px 40px -18px rgb(20 27 23 / 0.45);
+  --shadow-menu: 0 12px 24px -12px rgb(20 27 23 / 0.25);
+  --shadow-bar: 0 -8px 20px -12px rgb(20 27 23 / 0.3);
+
+  /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root {
-  color-scheme: light;
-  accent-color: var(--color-pine);
-  scrollbar-color: #b9c2bb var(--color-paper);
+/* Base element styles live in the base layer so component utilities can override them. */
+@layer base {
+  :root {
+    /* Focus ring colour. Pine on light grounds (11:1); surface-pine switches it to marigold (6.7:1). */
+    --focus-ring: var(--color-pine);
+    color-scheme: light;
+    accent-color: var(--color-pine);
+    scrollbar-color: var(--color-line-strong) var(--color-paper);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-marigold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+/* A pine field: background, readable text and a focus ring that shows up on it. */
+@utility surface-pine {
+  background-color: var(--color-pine);
+  color: var(--color-on-pine);
+  --focus-ring: var(--color-marigold);
 }
 
-::selection {
-  background: var(--color-marigold);
-  color: var(--color-ink);
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-marigold);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-h1, h2, h3 {
-  text-wrap: balance;
-}
-
-a {
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+/* A raised white surface (cards, the search pill). Resets the focus ring for when it sits on a pine field. */
+@utility surface-raised {
+  background-color: var(--color-surface);
+  --focus-ring: var(--color-pine);
 }
 
 .tnum {
@@ -56,8 +112,12 @@ a {
 
 /* One authored moment: the hero photograph opens from the seam on load. */
 @keyframes reveal-from-seam {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 .hero-reveal {
   animation: reveal-from-seam 1.1s var(--ease-out-expo) 0.1s both;
@@ -72,17 +132,28 @@ a:focus-visible .photo-frame img {
   transform: scale(1.03);
 }
 
-.btn-press {
-  transition: transform 120ms ease, background-color 160ms ease;
+/* Loading placeholders: a slow, quiet pulse. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
 }
-.btn-press:active {
-  transform: translateY(1px) scale(0.99);
+.skeleton {
+  background: var(--color-fog);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-reveal { animation: none; }
-  .photo-frame img, .btn-press { transition: none; }
-  .photo-frame:hover img { transform: none; }
+  .hero-reveal,
+  .skeleton {
+    animation: none;
+  }
+  .photo-frame img {
+    transition: none;
+  }
+  .photo-frame:hover img {
+    transform: none;
+  }
 }
 
 /* Keep the footer clear of the fixed price bar on listing pages (below lg). */
