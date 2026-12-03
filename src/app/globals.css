@@ -100,9 +100,10 @@
   --focus-ring: var(--color-marigold);
 }
 
-/* A raised white surface (cards, the search pill). Resets the focus ring for when it sits on a pine field. */
+/* A raised white surface (cards, the search pill). Resets text and focus ring for when it sits on a pine field. */
 @utility surface-raised {
   background-color: var(--color-surface);
+  color: var(--color-ink);
   --focus-ring: var(--color-pine);
 }
 

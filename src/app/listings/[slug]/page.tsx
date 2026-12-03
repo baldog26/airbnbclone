@@ -108,8 +108,10 @@ export default async function ListingPage({ params }: Props) {
       </header>
 
       {/* Phones: swipe through every photo. */}
+      {/* Focusable so keyboard users can scroll the strip with the arrow keys. */}
       <ul
-        aria-label="Photos"
+        aria-label={`Photos of ${listing.title}`}
+        tabIndex={0}
         className="-mx-4 mt-6 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:hidden"
       >
         {listing.images.map((src, i) => (
