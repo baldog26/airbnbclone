@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { site } from "@/config/site";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
+import { NavLink } from "./nav-link";
 
 export async function SiteHeader() {
   const supabase = await createClient();
@@ -12,39 +14,34 @@ export async function SiteHeader() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="border-b border-fog bg-paper">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-8">
+    <header className="relative border-b border-fog bg-paper">
+      <Container className="flex h-16 items-center justify-between gap-6">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           {site.nav.map((item) => (
-            <Link key={item.href} href={item.href} className="text-[15px] font-semibold text-ink hover:underline">
+            <NavLink key={item.href} href={item.href}>
               {item.label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              <Link href="/account" className="text-[15px] font-semibold hover:underline">
-                Your account
-              </Link>
+              <NavLink href="/account">Your account</NavLink>
               <form action={signOut}>
-                <button className="btn-press rounded-full border border-ink/20 px-4 py-2 text-[15px] font-semibold hover:border-ink">
+                <Button type="submit" variant="outline" size="sm">
                   Log out
-                </button>
+                </Button>
               </form>
             </>
           ) : (
-            <Link
-              href="/login"
-              className="btn-press rounded-full bg-pine px-5 py-2 text-[15px] font-semibold text-on-pine hover:bg-pine-deep"
-            >
+            <ButtonLink href="/login" variant="secondary" size="sm">
               Log in
-            </Link>
+            </ButtonLink>
           )}
         </div>
         <MobileNav signedIn={!!user} />
-      </div>
+      </Container>
     </header>
   );
 }

@@ -6,6 +6,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // api/keepalive skips the session refresh: it is called by the cron, not a signed-in visitor.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/keepalive|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // The api/keepalive and api/health routes skip the session refresh: machines call them, not signed-in visitors.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/keepalive|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
