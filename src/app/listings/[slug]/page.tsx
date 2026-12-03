@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -24,6 +23,7 @@ import {
 import { getFavoriteIds, getListing, photo, placeName } from "@/lib/listings";
 import { createClient } from "@/lib/supabase/server";
 import { FavoriteButton } from "@/components/favorite-button";
+import { ListingGallery } from "@/components/listing-gallery";
 import { PriceCard } from "@/components/price-card";
 import { ButtonLink, buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -73,7 +73,6 @@ export default async function ListingPage({ params }: Props) {
     favoriteIds,
   ] = await Promise.all([supabase.auth.getUser(), getFavoriteIds()]);
 
-  const [lead, ...rest] = listing.images;
   const facts = [
     { icon: Users, text: `Sleeps ${listing.guests}` },
     { icon: DoorOpen, text: plural(listing.bedrooms, "bedroom") },
@@ -107,50 +106,7 @@ export default async function ListingPage({ params }: Props) {
         )}
       </header>
 
-      {/* Phones: swipe through every photo. */}
-      {/* Focusable so keyboard users can scroll the strip with the arrow keys. */}
-      <ul
-        aria-label={`Photos of ${listing.title}`}
-        tabIndex={0}
-        className="-mx-4 mt-6 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:hidden"
-      >
-        {listing.images.map((src, i) => (
-          <li key={src} className="relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-card bg-fog">
-            <Image
-              src={photo(src, 900)}
-              alt={`${listing.title}, photo ${i + 1} of ${listing.images.length}`}
-              fill
-              priority={i === 0}
-              sizes="88vw"
-              className="object-cover"
-            />
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-8 hidden gap-3 overflow-hidden rounded-panel sm:grid sm:h-[420px] sm:grid-cols-4 sm:grid-rows-2 md:h-[520px]">
-        <div className="photo-frame relative col-span-3 row-span-2 overflow-hidden">
-          <Image
-            src={photo(lead, 1800)}
-            alt={`${listing.title}, photo 1 of ${listing.images.length}`}
-            fill
-            priority
-            sizes="75vw"
-            className="object-cover"
-          />
-        </div>
-        {rest.slice(0, 2).map((src, i) => (
-          <div key={src} className="photo-frame relative overflow-hidden bg-fog">
-            <Image
-              src={photo(src, 800)}
-              alt={`${listing.title}, photo ${i + 2} of ${listing.images.length}`}
-              fill
-              sizes="25vw"
-              className="object-cover"
-            />
-          </div>
-        ))}
-      </div>
+      <ListingGallery title={listing.title} images={listing.images} />
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">

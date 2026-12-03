@@ -14,6 +14,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Close when the route changes (a link was followed).
   useEffect(() => setOpen(false), [pathname]);
@@ -27,8 +28,17 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
         toggleRef.current?.focus();
       }
     };
+    // A tap or click anywhere outside the menu and its button closes it.
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!menuRef.current?.contains(target) && !toggleRef.current?.contains(target)) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open]);
 
   return (
@@ -45,6 +55,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
       </button>
       <div
+        ref={menuRef}
         id="mobile-menu"
         hidden={!open}
         className="absolute inset-x-0 top-full z-40 border-b border-fog bg-paper px-4 pb-6 shadow-menu"

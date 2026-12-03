@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { signIn, signUp, type AuthState } from "@/app/auth/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,12 @@ export function AuthForm({ next, linkError, initialMode }: { next: string; linkE
   const state = mode === "signin" ? signInState : signUpState;
   const pending = signingIn || signingUp;
   const signingUpMode = mode === "signup";
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // After a failed submit, move focus to the first field with a problem.
+  useEffect(() => {
+    if (state.fieldErrors) formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [state]);
 
   return (
     <div>
@@ -50,6 +56,7 @@ export function AuthForm({ next, linkError, initialMode }: { next: string; linkE
 
       <form
         key={mode}
+        ref={formRef}
         action={signingUpMode ? signUpAction : signInAction}
         aria-label={signingUpMode ? "Create account" : "Log in"}
         className="mt-6 space-y-5"
@@ -57,12 +64,29 @@ export function AuthForm({ next, linkError, initialMode }: { next: string; linkE
       >
         <input type="hidden" name="next" value={next} />
         {signingUpMode && (
-          <Field label="Full name">{(control) => <Input {...control} name="full_name" autoComplete="name" />}</Field>
+          <Field label="Full name" error={state.fieldErrors?.full_name}>
+            {(control) => (
+              <Input {...control} name="full_name" autoComplete="name" defaultValue={state.values?.full_name} />
+            )}
+          </Field>
         )}
-        <Field label="Email">
-          {(control) => <Input {...control} name="email" type="email" autoComplete="email" required />}
+        <Field label="Email" error={state.fieldErrors?.email}>
+          {(control) => (
+            <Input
+              {...control}
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              defaultValue={state.values?.email}
+            />
+          )}
         </Field>
-        <Field label="Password" hint={signingUpMode ? "At least 8 characters." : undefined}>
+        <Field
+          label="Password"
+          hint={signingUpMode ? "At least 8 characters." : undefined}
+          error={state.fieldErrors?.password}
+        >
           {(control) => (
             <Input
               {...control}

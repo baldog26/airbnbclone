@@ -13,6 +13,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <Container className="py-24">
+      {/* React hoists this into <head>: keep outage pages out of search results. */}
+      <meta name="robots" content="noindex" />
       <Heading as="h1" size="title">
         We couldn&apos;t load this page
       </Heading>

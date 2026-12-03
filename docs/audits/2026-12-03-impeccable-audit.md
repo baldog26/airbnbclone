@@ -99,3 +99,21 @@ Evidence used: axe-core 4.10.2 (WCAG 2.0/2.1/2.2 A+AA and best-practice rules) o
 2. **[P2] `/impeccable harden`**: per-field errors from the auth actions, and a real 5xx when a page can't load its data.
 3. **[P3] `/impeccable distill`**: drop the unused `inverse` variant and `containerStyles` export.
 4. **[P3] `/impeccable polish`**: close the mobile menu on an outside tap; check the two scrollers on a real phone.
+
+---
+
+## Follow-up: fixes applied the same day
+
+| Finding | Status | How it was fixed | Verified by |
+|---|---|---|---|
+| [P2] Main photo preloaded twice | Fixed | One `ListingGallery` renders each photo once: a swipe strip on phones, the 1+2 grid from `sm`. Only the lead photo is `priority`, with `sizes="(min-width: 640px) 75vw, 88vw"`. | One preload per page; the lead photo is fetched once, at 1080px on desktop and 640px on a phone (was twice) |
+| [P2] Form errors not tied to a field | Fixed | Auth actions return `fieldErrors` and the typed `values`; each `Field` gets its error (`aria-invalid` + `aria-describedby`); focus moves to the first invalid field; the email survives a failed submit. `Field` no longer points at a hidden hint. | Playwright: invalid email focused and announced with its message; the email kept after a wrong password |
+| [P2] Error page responds 200 | Mitigated | New public `/api/health` returns 503 when the database can't be read (shares `checkDatabase()` with the keep-alive). The error page adds `<meta name="robots" content="noindex">`. Pages without a loading skeleton (home) now return a real 500. | Forced outage: `/api/health` 503, `/` 500 + noindex; `/listings` and a home's page render noindex but still answer 200 |
+| [P3] Unused `inverse` variant, `containerStyles` export | Fixed | Removed; `DESIGN.md` updated | lint, build |
+| [P3] Menu stays open on outside tap | Fixed | `pointerdown` outside the menu and its toggle closes it | Playwright with touch emulation: outside tap closes; tapping a link navigates and closes |
+| [P3] Light theme only | Open (by design) | | |
+| [P3] Touch gesture not exercised on a device | Open | Outside tap and menu taps now covered with synthesized touch; the photo strip swipe still needs a real phone | |
+
+**Remaining limit:** `/listings` and a home's page still answer HTTP 200 during an outage. Their loading skeletons begin streaming before the database call fails, and a streamed response can't change its status. Point uptime monitoring at `/api/health`.
+
+After the fixes, axe-core reports 0 violations on all pages and states at both sizes, with no overflow and no control under 24px at 360/390/768/1024/1920. Re-scored: Accessibility 4, Performance 4, Theming 3, Responsive 4, Implementation Integrity 4: **19/20 (Excellent)**.

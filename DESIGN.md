@@ -61,7 +61,7 @@ Pick `size` for how a heading looks and `as` for its place in the outline, so th
 ## Components (`src/components/ui`)
 | Component | Use it for |
 |---|---|
-| `Button`, `ButtonLink`, `buttonStyles()` | Every button and button-styled link. Variants: `primary` (the screen's one main action), `secondary`, `outline`, `inverse`. Sizes: `sm` (40px), `md` (48px), `lg` (52px). `loading` disables the button and shows "One moment…". |
+| `Button`, `ButtonLink`, `buttonStyles()` | Every button and button-styled link. Variants: `primary` (the screen's one main action), `secondary`, `outline`. Sizes: `sm` (40px), `md` (48px), `lg` (52px). `loading` disables the button and shows "One moment…". |
 | `Container` | The one content width and gutter (`max-w-7xl`, 16px / 32px). Every section uses it so left and right edges line up. |
 | `Heading`, `Lead` | The heading scale above. |
 | `Field`, `Input`, `Select` | Form controls. `Field` wires the label, hint and error to the control (`htmlFor`, `aria-describedby`, `aria-invalid`). |

@@ -9,9 +9,8 @@ import { cn } from "@/lib/cn";
  * - primary:   the one main action on a screen (search, book, submit). Marigold.
  * - secondary: a strong action that isn't the screen's main one (Log in, List your home). Pine.
  * - outline:   a quiet action next to content (Save home, Log out).
- * - inverse:   a filled action on a pine field.
  */
-export type ButtonVariant = "primary" | "secondary" | "outline" | "inverse";
+export type ButtonVariant = "primary" | "secondary" | "outline";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
@@ -24,7 +23,6 @@ const variants: Record<ButtonVariant, string> = {
   primary: "bg-marigold text-ink hover:bg-marigold-deep",
   secondary: "bg-pine text-on-pine hover:bg-pine-deep",
   outline: "border border-ink/20 bg-transparent text-ink hover:border-ink",
-  inverse: "bg-on-pine text-pine hover:bg-surface",
 };
 
 // Every size keeps a touch target of at least 40px tall.
